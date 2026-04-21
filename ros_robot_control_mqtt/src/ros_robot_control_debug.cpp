@@ -425,9 +425,8 @@ void start_random_interesting_point_navigation(double time);
 void set_next_navigation_point(std::string frame, double x, double y, double z, double w);
 void cancel_navigation();
 // ============= 轨迹跟踪功能 ============
-void start_track_first(int id, bool dir);
-void start_track(int id, int dir);
-void start_track_from_file(std::string filename, int id, int dir);
+void start_track_first(int id, bool dir, std::string filename="");
+void start_track(int id, int dir, std::string filename="");
 void stop_track(void);
 void set_trajectory_goal(void);
 void trajectory_stop_callback(const std_msgs::UInt8 &status);
@@ -2006,8 +2005,8 @@ void obstacle_pause_timer_callback(const ros::TimerEvent &e)
                         << ", 起点=(" << start_x << "," << start_y << ")"
                         << ", 终点=(" << end_x << "," << end_y << ")";
 
-            // 使用 start_track_from_file 启动轨迹循迹（与上位机发开始循迹指令的流程一致）
-            start_track_from_file(trajectory_point1_filename, 0, Forward_Direction);
+            // 使用 start_track 启动轨迹循迹（与上位机发开始循迹指令的流程一致）
+            start_track(0, Forward_Direction, trajectory_point1_filename);
 
             // 启动循迹定时器
             timer_move_base.setPeriod(ros::Duration(2.0), true);
@@ -2496,7 +2495,7 @@ void track_stop_timer_callback(const ros::TimerEvent &e) {
                                     setting_of_navigation_tracking_mode.is_positive_dir = Forward_Direction;
 
                                     // 直接从 trajectory_point1.json 启动循迹
-                                    start_track_from_file(trajectory_point1_filename, 0, Forward_Direction);
+                                    start_track(0, Forward_Direction, trajectory_point1_filename);
 
                                     // 启动循迹定时器
                                     timer_move_base.setPeriod(ros::Duration(2.0), true);
@@ -6388,10 +6387,16 @@ void handle_qr_add(Json::Value value) {
  *
  * @param id 轨迹点索引
  * @param dir 方向 true:正向 false:逆向
+ * @param filename 轨迹文件路径，为空时使用默认的轨迹文件
  */
-void start_track_first(int id, bool dir) {
+void start_track_first(int id, bool dir, std::string filename) {
+    // 如果没有指定文件名，使用默认的轨迹文件
+    if (filename.empty()) {
+        filename = trajectory_point_filename;
+    }
+
     Json::Reader  reader;
-    std::ifstream ifs(trajectory_point_filename.c_str(), std::ifstream::in);
+    std::ifstream ifs(filename.c_str(), std::ifstream::in);
     if (ifs.is_open()) {
         std::cout << "file is already open" << endl;
     }
@@ -6450,16 +6455,6 @@ void start_track_first(int id, bool dir) {
         setting_of_navigation_tracking_mode.second_point.y = json_trajectory_point_list["track_dis"][id][size - 2]["y"].asDouble();
     }
 
-    /*
-    track.first_point.x =
-    json_track_point["track_dis"][id][(int)0]["x"].asDouble();
-    track.first_point.y =
-    json_track_point["track_dis"][id][(int)0]["y"].asDouble();
-
-    track.second_point.x = json_track_point["track_dis"][id][1]["x"].asDouble();
-    track.second_point.y = json_track_point["track_dis"][id][1]["y"].asDouble();
-    */
-
     double theta = atan2(
         (setting_of_navigation_tracking_mode.second_point.y - setting_of_navigation_tracking_mode.first_point.y),
         (setting_of_navigation_tracking_mode.second_point.x - setting_of_navigation_tracking_mode.first_point.x)); //
@@ -6474,7 +6469,13 @@ void start_track_first(int id, bool dir) {
 }
 
 // start  id 第几条轨迹 //dir 2:正向运行 3:逆向运行
-void start_track(int id, int dir) {
+// filename: 轨迹文件路径，为空时使用默认的 trajectory_point_filename
+void start_track(int id, int dir, std::string filename) {
+    // 如果没有指定文件名，使用默认的轨迹文件
+    if (filename.empty()) {
+        filename = trajectory_point_filename;
+    }
+
     // 记录时间戳：执行到 start_track
     ros::Time start_track_time = ros::Time::now();
     char time_str_track[64];
@@ -6483,7 +6484,8 @@ void start_track(int id, int dir) {
     strftime(time_str_track, sizeof(time_str_track), "%Y-%m-%d %H:%M:%S", time_info_track);
     PLOG_WARNING << "[轨迹时间戳] 执行start_track: " << time_str_track
                 << "." << (int)(start_track_time.toNSec() / 1000000) % 1000
-                << " traj_id=" << id << " dir=" << (dir == 0 ? "forward" : "reverse");
+                << " traj_id=" << id << " dir=" << (dir == 0 ? "forward" : "reverse")
+                << " file=" << filename;
 
     if (setting_of_process_plate_spot.enable_process_plate_spot_in_navigation) {
         PLOG_INFO << "启动车牌检测和车位绑定功能";
@@ -6496,8 +6498,7 @@ void start_track(int id, int dir) {
     Json::Reader reader;
     // clear
     // json_track_point.clear();
-    std::ifstream ifs(trajectory_point_filename.c_str(),
-                      std::ifstream::in); // only read
+    std::ifstream ifs(filename.c_str(), std::ifstream::in); // only read
     if (ifs.is_open()) {
         std::cout << "file is already open" << endl;
     }
@@ -6538,7 +6539,23 @@ void start_track(int id, int dir) {
         for (int i = 0; i < json_trajectory_point_list["track_dis"][index].size(); i++) {
             pose.position.x  = json_trajectory_point_list["track_dis"][index][i]["x"].asDouble();
             pose.position.y  = json_trajectory_point_list["track_dis"][index][i]["y"].asDouble();
-            goal_quat        = tf::createQuaternionMsgFromYaw(json_trajectory_point_list["track_dis"][index][i]["theta"].asDouble());
+            // 使用文件中的theta字段，如果不存在则计算
+            if(json_trajectory_point_list["track_dis"][index][i].isMember("theta")) {
+                goal_quat = tf::createQuaternionMsgFromYaw(json_trajectory_point_list["track_dis"][index][i]["theta"].asDouble());
+            } else {
+                // 计算朝向：通过当前点和下一个点
+                if(i + 1 < json_trajectory_point_list["track_dis"][index].size()) {
+                    double dx = json_trajectory_point_list["track_dis"][index][i+1]["x"].asDouble() - pose.position.x;
+                    double dy = json_trajectory_point_list["track_dis"][index][i+1]["y"].asDouble() - pose.position.y;
+                    goal_quat = tf::createQuaternionMsgFromYaw(atan2(dy, dx));
+                } else if(i > 0) {
+                    double dx = pose.position.x - json_trajectory_point_list["track_dis"][index][i-1]["x"].asDouble();
+                    double dy = pose.position.y - json_trajectory_point_list["track_dis"][index][i-1]["y"].asDouble();
+                    goal_quat = tf::createQuaternionMsgFromYaw(atan2(dy, dx));
+                } else {
+                    goal_quat.w = 1.0;
+                }
+            }
             pose.orientation = goal_quat;
             track_point.poses.push_back(pose);
         }
@@ -6552,11 +6569,27 @@ void start_track(int id, int dir) {
         for (int i = min_i; i >= 0; i--) {
             pose.position.x = json_trajectory_point_list["track_dis"][index][i]["x"].asDouble();
             pose.position.y = json_trajectory_point_list["track_dis"][index][i]["y"].asDouble();
-            //秒和纳秒逆转,最后一个不逆转
-            if (i != 0) {
-                goal_quat = tf::createQuaternionMsgFromYaw(json_trajectory_point_list["track_dis"][index][i]["theta"].asDouble() - 3.141592);
+            // 使用文件中的theta字段，如果不存在则计算
+            if(json_trajectory_point_list["track_dis"][index][i].isMember("theta")) {
+                //秒和纳秒逆转,最后一个不逆转
+                if (i != 0) {
+                    goal_quat = tf::createQuaternionMsgFromYaw(json_trajectory_point_list["track_dis"][index][i]["theta"].asDouble() - 3.141592);
+                } else {
+                    goal_quat = tf::createQuaternionMsgFromYaw(json_trajectory_point_list["track_dis"][index][i]["theta"].asDouble());
+                }
             } else {
-                goal_quat = tf::createQuaternionMsgFromYaw(json_trajectory_point_list["track_dis"][index][i]["theta"].asDouble());
+                // 计算朝向：逆向偏移PI
+                if(i - 1 >= 0) {
+                    double dx = json_trajectory_point_list["track_dis"][index][i-1]["x"].asDouble() - pose.position.x;
+                    double dy = json_trajectory_point_list["track_dis"][index][i-1]["y"].asDouble() - pose.position.y;
+                    goal_quat = tf::createQuaternionMsgFromYaw(atan2(dy, dx) - 3.141592);
+                } else if(i < json_trajectory_point_list["track_dis"][index].size() - 1) {
+                    double dx = pose.position.x - json_trajectory_point_list["track_dis"][index][i+1]["x"].asDouble();
+                    double dy = pose.position.y - json_trajectory_point_list["track_dis"][index][i+1]["y"].asDouble();
+                    goal_quat = tf::createQuaternionMsgFromYaw(atan2(dy, dx) - 3.141592);
+                } else {
+                    goal_quat.w = 1.0;
+                }
             }
             pose.orientation = goal_quat;
             track_point.poses.push_back(pose);
@@ -6584,147 +6617,9 @@ void start_track(int id, int dir) {
     //设置轨迹模式
     set_trajectory_goal();
     base_status.robot.mode = MODE_TRACKING;
-}
 
-/**
- * @brief 从指定文件启动轨迹跟踪
- *
- * 从指定的轨迹文件读取轨迹点，发布轨迹并启动导航。
- * 用于避障重启时从 trajectory_point1.json 启动循迹。
- *
- * @param filename 轨迹文件路径
- * @param id 轨迹ID（第几条轨迹）
- * @param dir 运行方向（0=正向，1=逆向）
- */
-void start_track_from_file(std::string filename, int id, int dir) {
-    Json::Reader  reader;
-    Json::Value   json_track_data;
-    PLOG_WARNING << "[start_track_from_file] 开始读取轨迹文件: " << filename;
-
-    std::ifstream ifs(filename.c_str(), std::ifstream::in);
-
-    if(!ifs.is_open()) {
-        PLOG_ERROR << "[start_track_from_file] 无法打开轨迹文件: " << filename;
-        base_status.robot.main_error = MODE_TRACKING;
-        base_status.robot.sub_error  = 1;
-        base_status.robot.mode       = MODE_ERROR;
-        return;
-    }
-    PLOG_WARNING << "[start_track_from_file] 文件已打开";
-
-    if(!reader.parse(ifs, json_track_data)) {
-        PLOG_ERROR << "[start_track_from_file] 解析轨迹文件失败: " << filename;
-        ifs.close();
-        base_status.robot.main_error = MODE_TRACKING;
-        base_status.robot.sub_error  = 2;
-        base_status.robot.mode       = MODE_ERROR;
-        return;
-    }
-    ifs.close();
-    PLOG_WARNING << "[start_track_from_file] JSON解析成功";
-
-    if(!json_track_data.isMember("track_dis") || json_track_data["track_dis"].size() == 0) {
-        PLOG_ERROR << "[start_track_from_file] 轨迹文件中没有 track_dis 数据";
-        base_status.robot.main_error = MODE_TRACKING;
-        base_status.robot.sub_error  = 3;
-        base_status.robot.mode       = MODE_ERROR;
-        return;
-    }
-    PLOG_WARNING << "[start_track_from_file] track_dis 包含 " << json_track_data["track_dis"].size() << " 条轨迹";
-
-    // 构建轨迹点
-    geometry_msgs::PoseArray  track_point;
-    geometry_msgs::Pose       pose;
-    geometry_msgs::Quaternion goal_quat;
-
-    int index = id;
-    if(dir == Forward_Direction) {
-        // 正向运行：从起点到终点
-        int min_i = 0;
-        if(json_track_data["track_dis"][index].size() == 1) {
-            min_i = 0;
-        }
-
-        for(int i = 0; i < json_track_data["track_dis"][index].size(); i++) {
-            pose.position.x  = json_track_data["track_dis"][index][i]["x"].asDouble();
-            pose.position.y  = json_track_data["track_dis"][index][i]["y"].asDouble();
-            // 使用文件中的theta字段，如果不存在则计算
-            if(json_track_data["track_dis"][index][i].isMember("theta")) {
-                goal_quat = tf::createQuaternionMsgFromYaw(json_track_data["track_dis"][index][i]["theta"].asDouble());
-            } else {
-                // 计算朝向：通过当前点和下一个点
-                if(i + 1 < json_track_data["track_dis"][index].size()) {
-                    double dx = json_track_data["track_dis"][index][i+1]["x"].asDouble() - pose.position.x;
-                    double dy = json_track_data["track_dis"][index][i+1]["y"].asDouble() - pose.position.y;
-                    goal_quat = tf::createQuaternionMsgFromYaw(atan2(dy, dx));
-                } else if(i > 0) {
-                    double dx = pose.position.x - json_track_data["track_dis"][index][i-1]["x"].asDouble();
-                    double dy = pose.position.y - json_track_data["track_dis"][index][i-1]["y"].asDouble();
-                    goal_quat = tf::createQuaternionMsgFromYaw(atan2(dy, dx));
-                } else {
-                    goal_quat.w = 1.0;
-                }
-            }
-            pose.orientation = goal_quat;
-            track_point.poses.push_back(pose);
-        }
-    } else if(dir == Reverse_Direction) {
-        // 逆向运行：从终点到起点
-        int min_i = json_track_data["track_dis"][index].size() - 1;
-        if(min_i < 0) {
-            min_i = 0;
-        }
-
-        for(int i = min_i; i >= 0; i--) {
-            pose.position.x = json_track_data["track_dis"][index][i]["x"].asDouble();
-            pose.position.y = json_track_data["track_dis"][index][i]["y"].asDouble();
-            // 使用文件中的theta字段，如果不存在则计算
-            if(json_track_data["track_dis"][index][i].isMember("theta")) {
-                goal_quat = tf::createQuaternionMsgFromYaw(json_track_data["track_dis"][index][i]["theta"].asDouble() - 3.141592);
-            } else {
-                // 计算朝向：逆向偏移PI
-                if(i - 1 >= 0) {
-                    double dx = json_track_data["track_dis"][index][i-1]["x"].asDouble() - pose.position.x;
-                    double dy = json_track_data["track_dis"][index][i-1]["y"].asDouble() - pose.position.y;
-                    goal_quat = tf::createQuaternionMsgFromYaw(atan2(dy, dx) - 3.141592);
-                } else if(i < json_track_data["track_dis"][index].size() - 1) {
-                    double dx = pose.position.x - json_track_data["track_dis"][index][i+1]["x"].asDouble();
-                    double dy = pose.position.y - json_track_data["track_dis"][index][i+1]["y"].asDouble();
-                    goal_quat = tf::createQuaternionMsgFromYaw(atan2(dy, dx) - 3.141592);
-                } else {
-                    goal_quat.w = 1.0;
-                }
-            }
-            pose.orientation = goal_quat;
-            track_point.poses.push_back(pose);
-        }
-    }
-
-    if(track_point.poses.size() == 0) {
-        PLOG_ERROR << "[start_track_from_file] 轨迹点数量为0";
-        base_status.robot.main_error = MODE_TRACKING;
-        base_status.robot.sub_error  = 4;
-        base_status.robot.mode       = MODE_ERROR;
-        return;
-    }
-
-    // 发布轨迹点
-    pub_trajectory_point.publish(track_point);
-    ros::param::set("/move_base/TebLocalPlannerROS/plan_need_clear", true);
-
-    // 设置导航目标为轨迹终点
-    int size = track_point.poses.size();
-    next_nav_point.pose = track_point.poses[size - 1];
-
-    PLOG_WARNING << "[start_track_from_file] 启动轨迹跟踪: 文件=" << filename
-                << ", 点数=" << size
-                << ", 起点=(" << track_point.poses[0].position.x << "," << track_point.poses[0].position.y << ")"
-                << ", 终点=(" << track_point.poses[size-1].position.x << "," << track_point.poses[size-1].position.y << ")"
-                << ", 方向=" << (dir == 0 ? "正向" : "逆向");
-
-    // 启动轨迹跟踪
-    set_trajectory_goal();
-    base_status.robot.mode = MODE_TRACKING;
+    // 重置 finish_goal，避免 timer_move_base 触发时加载原始轨迹
+    setting_of_navigation_tracking_mode.finish_goal = 0;
 }
 
 // stop

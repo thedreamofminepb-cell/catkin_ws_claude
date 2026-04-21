@@ -163,6 +163,7 @@ std::string filename_of_system_update_sh;        // 系统更新脚本路径，�
 std::string move_base_filename;                  // 导航参数配置文件路径
 std::string setting_filename;                    // 系统设置配置文件路径
 std::string trajectory_point_filename;           // 轨迹点配置文件路径，用于轨迹跟踪
+std::string trajectory_point1_filename;          // 避障重启专用轨迹文件路径（第二程）
 std::string more_task_filename;                  // 多任务配置文件路径，用于任务编排
 std::string save_pose_filename;                  // 位姿保存文件路径
 std::string save_pose_filename1;                 // 备用位姿保存文件路径
@@ -272,6 +273,8 @@ struct {
     int          finish_goal;
     int          track_pause_step;
     int          half_path_pause_time;
+    double       run_speed;
+    bool         is_using_backup_trajectory; // 是否正在使用备用轨迹（第二程），防止来回切换
     struct Point first_point;
     struct Point second_point;
 } setting_of_navigation_tracking_mode;
@@ -409,8 +412,8 @@ void start_random_interesting_point_navigation(double time);
 void set_next_navigation_point(std::string frame, double x, double y, double z, double w);
 void cancel_navigation();
 // ============= 轨迹跟踪功能 ============
-void start_track_first(int id, bool dir);
-void start_track(int id, int dir);
+void start_track_first(int id, bool dir, std::string filename="");
+void start_track(int id, int dir, std::string filename="");
 void stop_track(void);
 void set_trajectory_goal(void);
 void trajectory_stop_callback(const std_msgs::UInt8 &status);
@@ -1695,6 +1698,14 @@ void reset_pose_timer_callback(const ros::TimerEvent &e) {
  * @param e 定时器事件
  */
 void track_stop_timer_callback(const ros::TimerEvent &e) {
+    // 防止重入的标志
+    static bool is_processing = false;
+    if (is_processing) {
+        PLOG_WARNING << "[轨迹超时] 回调正在处理中，忽略重复触发";
+        return;
+    }
+    is_processing = true;
+
     switch (base_status.robot.mode) {
     case MODE_FREE: //空闲模式下
     {
@@ -1764,23 +1775,115 @@ void track_stop_timer_callback(const ros::TimerEvent &e) {
     }
     case MODE_TRACKING: //轨迹模式
     {
-        if (setting_of_navigation_tracking_mode.is_positive_dir == false) {
-            push_task_feedback_data_to_mqtt_send_que(
-                "track",
-                setting_of_navigation_tracking_mode.start_trajectory_point_index,
-                "forward",
-                "timeout",
-                next_nav_point.pose.position.x,
-                next_nav_point.pose.position.y,
-                tf2::getYaw(next_nav_point.pose.orientation),
-                base_status.pose.x,
-                base_status.pose.y,
-                base_status.pose.yaw);
+        // 仅在start_track过程中避障停车(sub_error==10)才触发结束轨迹的指令
+        if (base_status.robot.sub_error != 10) {
+            PLOG_WARNING << "[轨迹超时] 非start_track避障停车状态，忽略超时";
+            break;
+        }
+
+        // 检查是否正在循迹中（finish_goal==5表示正在循迹）
+        // 只有在轨迹上行走时才触发第二程切换
+        if (setting_of_navigation_tracking_mode.finish_goal != 5) {
+            PLOG_WARNING << "[轨迹超时] 非循迹状态(finish_goal=" << setting_of_navigation_tracking_mode.finish_goal << ")，忽略超时";
+            break;
+        }
+
+        // 检查是否已经在使用备用轨迹，防止来回切换
+        if (setting_of_navigation_tracking_mode.is_using_backup_trajectory) {
+            PLOG_WARNING << "[轨迹超时] 已在使用备用轨迹，忽略切换请求，防止来回切换";
+            break;
+        }
+
+        PLOG_WARNING << "[轨迹超时] 轨迹模式超时，准备启动第二程";
+
+        // 检查 trajectory_point1.json 是否存在
+        std::ifstream check_file(trajectory_point1_filename.c_str());
+        if(check_file.is_open()) {
+            check_file.close();
+
+            // 检查文件是否有数据
+            Json::Reader reader;
+            Json::Value json_check;
+            std::ifstream ifs(trajectory_point1_filename.c_str());
+            if(reader.parse(ifs, json_check) && json_check.isMember("track_dis") && json_check["track_dis"].size() > 0) {
+                ifs.close();
+
+                int track_size = json_check["track_dis"][0].size();
+                double start_x = json_check["track_dis"][0][0]["x"].asDouble();
+                double start_y = json_check["track_dis"][0][0]["y"].asDouble();
+                double end_x = json_check["track_dis"][0][track_size-1]["x"].asDouble();
+                double end_y = json_check["track_dis"][0][track_size-1]["y"].asDouble();
+
+                PLOG_WARNING << "[第二程] 从 trajectory_point1.json 启动轨迹循迹"
+                            << ", 点数=" << track_size
+                            << ", 起点=(" << start_x << "," << start_y << ")"
+                            << ", 终点=(" << end_x << "," << end_y << ")";
+
+                // 停止当前轨迹任务
+                stop_track();
+
+                // 停止轨迹停止定时器，避免重复触发
+                timer_track_stop.stop();
+
+                // 临时切换到 trajectory_point1.json 文件
+                std::string original_trajectory_file = trajectory_point_filename;
+                trajectory_point_filename = trajectory_point1_filename;
+
+                // 构造"start"命令，调用handle_control_trajectory_point_cmd启动第一条轨迹
+                // 从上游函数开始，复用原来循迹的代码
+                Json::Value start_cmd;
+                start_cmd["cmd"] = Json::Value("start");
+                start_cmd["id"] = Json::Value(0);                              // 第一条轨迹
+                start_cmd["circulates"] = Json::Value(false);                 // 不循环
+                start_cmd["dir"] = Json::Value(setting_of_navigation_tracking_mode.is_positive_dir);  // 与第一程一致
+                start_cmd["stop_time"] = Json::Value(setting_of_navigation_tracking_mode.half_path_pause_time);  // 与第一程一致
+                start_cmd["run_speed"] = Json::Value(setting_of_navigation_tracking_mode.run_speed);  // 与第一程一致
+
+                // 调用handle_control_trajectory_point_cmd，发送"start"指令
+                handle_control_trajectory_point_cmd(start_cmd);
+
+                // 设置标志，防止再次切换回原轨迹（防止来回切换）
+                setting_of_navigation_tracking_mode.is_using_backup_trajectory = true;
+
+                // 恢复原来的轨迹文件路径
+                trajectory_point_filename = original_trajectory_file;
+
+                // 启动循迹定时器
+                timer_move_base.setPeriod(ros::Duration(2.0), true);
+                timer_move_base.start();
+
+                // 重新启动轨迹停止定时器
+                timer_track_stop.setPeriod(ros::Duration(1.0), true);
+                timer_track_stop.start();
+
+                PLOG_WARNING << "[第二程] 轨迹模式已启动";
+
+                // 重置处理标志并返回，避免执行后面的 timer_track_stop.stop()
+                is_processing = false;
+                return;
+            } else {
+                ifs.close();
+                PLOG_ERROR << "[第二程] trajectory_point1.json 文件为空或格式错误: " << trajectory_point1_filename;
+                // 发送超时反馈
+                push_task_feedback_data_to_mqtt_send_que(
+                    "track",
+                    setting_of_navigation_tracking_mode.start_trajectory_point_index,
+                    setting_of_navigation_tracking_mode.is_positive_dir ? "back" : "forward",
+                    "timeout",
+                    next_nav_point.pose.position.x,
+                    next_nav_point.pose.position.y,
+                    tf2::getYaw(next_nav_point.pose.orientation),
+                    base_status.pose.x,
+                    base_status.pose.y,
+                    base_status.pose.yaw);
+            }
         } else {
+            PLOG_WARNING << "[第二程] trajectory_point1.json 文件不存在: " << trajectory_point1_filename;
+            // trajectory_point1.json 不存在，发送超时反馈
             push_task_feedback_data_to_mqtt_send_que(
                 "track",
                 setting_of_navigation_tracking_mode.start_trajectory_point_index,
-                "back",
+                setting_of_navigation_tracking_mode.is_positive_dir ? "back" : "forward",
                 "timeout",
                 next_nav_point.pose.position.x,
                 next_nav_point.pose.position.y,
@@ -1824,6 +1927,8 @@ void track_stop_timer_callback(const ros::TimerEvent &e) {
     default:
         break;
     }
+    // 重置处理标志
+    is_processing = false;
     timer_track_stop.stop();
     PLOG_WARNING << "track stop time out!";
 }
@@ -5309,9 +5414,14 @@ void handle_qr_add(Json::Value value) {
  * @param id 轨迹点索引
  * @param dir 方向 true:正向 false:逆向
  */
-void start_track_first(int id, bool dir) {
+void start_track_first(int id, bool dir, std::string filename) {
+    // 如果没有指定文件名，使用默认的轨迹文件
+    if (filename.empty()) {
+        filename = trajectory_point_filename;
+    }
+
     Json::Reader  reader;
-    std::ifstream ifs(trajectory_point_filename.c_str(), std::ifstream::in);
+    std::ifstream ifs(filename.c_str(), std::ifstream::in);
     if (ifs.is_open()) {
         std::cout << "file is already open" << endl;
     }
@@ -5392,12 +5502,17 @@ void start_track_first(int id, bool dir) {
 }
 
 // start  id 第几条轨迹 //dir 2:正向运行 3:逆向运行
-void start_track(int id, int dir) {
+// filename: 轨迹文件路径，为空时使用默认的 trajectory_point_filename
+void start_track(int id, int dir, std::string filename) {
+    // 如果没有指定文件名，使用默认的轨迹文件
+    if (filename.empty()) {
+        filename = trajectory_point_filename;
+    }
+
     Json::Reader reader;
     // clear
     // json_track_point.clear();
-    std::ifstream ifs(trajectory_point_filename.c_str(),
-                      std::ifstream::in); // only read
+    std::ifstream ifs(filename.c_str(), std::ifstream::in); // only read
     if (ifs.is_open()) {
         std::cout << "file is already open" << endl;
     }
@@ -5438,7 +5553,23 @@ void start_track(int id, int dir) {
         for (int i = 0; i < json_trajectory_point_list["track_dis"][index].size(); i++) {
             pose.position.x  = json_trajectory_point_list["track_dis"][index][i]["x"].asDouble();
             pose.position.y  = json_trajectory_point_list["track_dis"][index][i]["y"].asDouble();
-            goal_quat        = tf::createQuaternionMsgFromYaw(json_trajectory_point_list["track_dis"][index][i]["theta"].asDouble());
+            // 使用文件中的theta字段，如果不存在则计算
+            if(json_trajectory_point_list["track_dis"][index][i].isMember("theta")) {
+                goal_quat = tf::createQuaternionMsgFromYaw(json_trajectory_point_list["track_dis"][index][i]["theta"].asDouble());
+            } else {
+                // 计算朝向：通过当前点和下一个点
+                if(i + 1 < json_trajectory_point_list["track_dis"][index].size()) {
+                    double dx = json_trajectory_point_list["track_dis"][index][i+1]["x"].asDouble() - pose.position.x;
+                    double dy = json_trajectory_point_list["track_dis"][index][i+1]["y"].asDouble() - pose.position.y;
+                    goal_quat = tf::createQuaternionMsgFromYaw(atan2(dy, dx));
+                } else if(i > 0) {
+                    double dx = pose.position.x - json_trajectory_point_list["track_dis"][index][i-1]["x"].asDouble();
+                    double dy = pose.position.y - json_trajectory_point_list["track_dis"][index][i-1]["y"].asDouble();
+                    goal_quat = tf::createQuaternionMsgFromYaw(atan2(dy, dx));
+                } else {
+                    goal_quat.w = 1.0;
+                }
+            }
             pose.orientation = goal_quat;
             track_point.poses.push_back(pose);
         }
@@ -5452,11 +5583,27 @@ void start_track(int id, int dir) {
         for (int i = min_i; i >= 0; i--) {
             pose.position.x = json_trajectory_point_list["track_dis"][index][i]["x"].asDouble();
             pose.position.y = json_trajectory_point_list["track_dis"][index][i]["y"].asDouble();
-            //秒和纳秒逆转，最后一个不逆转
-            if (i != 0) {
-                goal_quat = tf::createQuaternionMsgFromYaw(json_trajectory_point_list["track_dis"][index][i]["theta"].asDouble() - 3.141592);
+            // 使用文件中的theta字段，如果不存在则计算
+            if(json_trajectory_point_list["track_dis"][index][i].isMember("theta")) {
+                //秒和纳秒逆转，最后一个不逆转
+                if (i != 0) {
+                    goal_quat = tf::createQuaternionMsgFromYaw(json_trajectory_point_list["track_dis"][index][i]["theta"].asDouble() - 3.141592);
+                } else {
+                    goal_quat = tf::createQuaternionMsgFromYaw(json_trajectory_point_list["track_dis"][index][i]["theta"].asDouble());
+                }
             } else {
-                goal_quat = tf::createQuaternionMsgFromYaw(json_trajectory_point_list["track_dis"][index][i]["theta"].asDouble());
+                // 计算朝向：逆向偏移PI
+                if(i - 1 >= 0) {
+                    double dx = json_trajectory_point_list["track_dis"][index][i-1]["x"].asDouble() - pose.position.x;
+                    double dy = json_trajectory_point_list["track_dis"][index][i-1]["y"].asDouble() - pose.position.y;
+                    goal_quat = tf::createQuaternionMsgFromYaw(atan2(dy, dx) - 3.141592);
+                } else if(i < json_trajectory_point_list["track_dis"][index].size() - 1) {
+                    double dx = pose.position.x - json_trajectory_point_list["track_dis"][index][i+1]["x"].asDouble();
+                    double dy = pose.position.y - json_trajectory_point_list["track_dis"][index][i+1]["y"].asDouble();
+                    goal_quat = tf::createQuaternionMsgFromYaw(atan2(dy, dx) - 3.141592);
+                } else {
+                    goal_quat.w = 1.0;
+                }
             }
             pose.orientation = goal_quat;
             track_point.poses.push_back(pose);
@@ -5474,6 +5621,9 @@ void start_track(int id, int dir) {
     //设置轨迹模式
     set_trajectory_goal();
     base_status.robot.mode = MODE_TRACKING;
+
+    // 重置 finish_goal，避免 timer_move_base 触发时加载原始轨迹
+    setting_of_navigation_tracking_mode.finish_goal = 0;
 }
 
 // stop
@@ -5486,6 +5636,8 @@ void stop_track(void) {
     } catch (std::exception e) {
     }
     timer_track_stop.stop();
+    // 重置备用轨迹标志，允许下次触发第二程切换
+    setting_of_navigation_tracking_mode.is_using_backup_trajectory = false;
     base_status.robot.mode = MODE_FREE;
     //轨迹模式避障停车
     base_status.robot.main_error = MODE_FREE;
@@ -5510,6 +5662,7 @@ void handle_control_trajectory_point_cmd(Json::Value value) {
             setting_of_navigation_tracking_mode.is_positive_dir              = value["dir"].asBool();
             // half_path_pause_time为0则避障停车无限等待
             setting_of_navigation_tracking_mode.half_path_pause_time = value["stop_time"].asInt();
+            setting_of_navigation_tracking_mode.run_speed = value["run_speed"].asDouble();
             setting_of_navigation.is_tracking_mode                   = false;
             set_speed(value["run_speed"].asDouble());
             start_track_first(setting_of_navigation_tracking_mode.start_trajectory_point_index, setting_of_navigation_tracking_mode.is_positive_dir);
@@ -6670,6 +6823,8 @@ int ros_init(int argc, char *argv[]) {
     private_nh.param<std::string>("location_point_filename", location_point_filename, ros_robot_control_package_path + "/config/location_point.json");
     private_nh.param<std::string>("qr_location_point_filename", qr_location_point_filename, ros_robot_control_package_path + "/config/qr_location_point.json");
     private_nh.param<std::string>("trajectory_point_filename", trajectory_point_filename, ros_robot_control_package_path + "/config/trajectory_point.json");
+    // 构建 trajectory_point1_filename（与 trajectory_point_filename 同目录下的 trajectory_point1.json）
+    trajectory_point1_filename = trajectory_point_filename.substr(0, trajectory_point_filename.find_last_of("/\\")) + "/trajectory_point1.json";
     private_nh.param<std::string>("path_point_filename", path_point_filename, ros_robot_control_package_path + "/config/path_point.json");
     private_nh.param<std::string>("setting_filename", setting_filename, ros_robot_control_package_path + "/config/setting.json");
     private_nh.param<std::string>("more_task_filename", more_task_filename, ros_robot_control_package_path + "/config/more_task.json");
@@ -6696,8 +6851,8 @@ int ros_init(int argc, char *argv[]) {
 
     // 创建定时器
     timer_move_base  = n.createTimer(ros::Duration(1.0), navigation_timer_callback, false);
-    timer_relocation = n.createTimer(ros::Duration(60.0), reset_pose_timer_callback, false);
-    timer_track_stop = n.createTimer(ros::Duration(60.0), track_stop_timer_callback, false);
+    timer_relocation = n.createTimer(ros::Duration(1.0), reset_pose_timer_callback, false);
+    timer_track_stop = n.createTimer(ros::Duration(1.0), track_stop_timer_callback, false);
     timer_move_base.stop();
     timer_relocation.stop();
     timer_track_stop.stop();
