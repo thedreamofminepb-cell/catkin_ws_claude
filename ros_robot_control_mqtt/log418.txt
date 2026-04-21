@@ -1,0 +1,148 @@
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void navigation_timer_callback(const ros::TimerEvent&)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:1603:43: warning: comparison of integer expressions of different signedness: ‘int’ and ‘Json::Value::ArrayIndex’ {aka ‘unsigned int’} [-Wsign-compare]
+ 1603 |         if (order_interesting_point_index >= json_interesting_point_list["point"].size()) {
+      |             ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:1696:112: error: too few arguments to function ‘void start_track(int, int, bool)’
+ 1696 |                 start_track(setting_of_navigation_tracking_mode.start_trajectory_point_index, Forward_Direction);
+      |                                                                                                                ^
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:426:6: note: declared here
+  426 | void start_track(int id, int dir, bool enable_recognition);
+      |      ^~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:1700:112: error: too few arguments to function ‘void start_track(int, int, bool)’
+ 1700 |                 start_track(setting_of_navigation_tracking_mode.start_trajectory_point_index, Reverse_Direction);
+      |                                                                                                                ^
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:426:6: note: declared here
+  426 | void start_track(int id, int dir, bool enable_recognition);
+      |      ^~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:1738:52: warning: comparison of integer expressions of different signedness: ‘int’ and ‘Json::Value::ArrayIndex’ {aka ‘unsigned int’} [-Wsign-compare]
+ 1738 |                 if (setting_of_multi_task.sub_task >= json_more_task["task"][setting_of_multi_task.main_task].size()) {
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:1801:52: warning: comparison of integer expressions of different signedness: ‘int’ and ‘Json::Value::ArrayIndex’ {aka ‘unsigned int’} [-Wsign-compare]
+ 1801 |                 if (setting_of_multi_task.sub_task >= json_more_task["task"][setting_of_multi_task.main_task].size()) {
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:1805:57: warning: comparison of integer expressions of different signedness: ‘int’ and ‘Json::Value::ArrayIndex’ {aka ‘unsigned int’} [-Wsign-compare]
+ 1805 |                     if (setting_of_multi_task.main_task >= json_more_task["task"].size()) {
+      |                         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:1869:52: warning: comparison of integer expressions of different signedness: ‘int’ and ‘Json::Value::ArrayIndex’ {aka ‘unsigned int’} [-Wsign-compare]
+ 1869 |                 if (setting_of_multi_task.sub_task >= json_more_task["task"][setting_of_multi_task.main_task].size()) {
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void track_stop_timer_callback(const ros::TimerEvent&)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:2084:89: warning: comparison of integer expressions of different signedness: ‘int’ and ‘Json::Value::ArrayIndex’ {aka ‘unsigned int’} [-Wsign-compare]
+ 2084 |                        setting_of_navigation_tracking_mode.start_trajectory_point_index < tmp_json_trajectory_point["track_dis"].size() &&
+      |                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:2092:32: warning: unused variable ‘ryaw’ [-Wunused-variable]
+ 2092 |                         double ryaw = base_status.pose.yaw;
+      |                                ^~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void rosout_callback(const LogConstPtr&)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:2446:75: warning: comparison of integer expressions of different signedness: ‘std::__cxx11::basic_string<char>::size_type’ {aka ‘long unsigned int’} and ‘int’ [-Wsign-compare]
+ 2446 |         if (msg->name == "/cartographer_node" && msg->msg.find("matches") != -1) {
+      |                                                  ~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:2490:98: warning: comparison of integer expressions of different signedness: ‘std::__cxx11::basic_string<char>::size_type’ {aka ‘long unsigned int’} and ‘int’ [-Wsign-compare]
+ 2490 |         else if (msg->name == "/cartographer_node" && msg->msg.find("global_localization_false") != -1) {
+      |                                                       ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:2505:72: warning: comparison of integer expressions of different signedness: ‘std::__cxx11::basic_string<char>::size_type’ {aka ‘long unsigned int’} and ‘int’ [-Wsign-compare]
+ 2505 |         } else if (msg->name == "/move_base" && msg->msg.find("track") != -1) {
+      |                                                 ~~~~~~~~~~~~~~~~~~~~~~~^~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void constraint_list_callback(const ConstPtr&)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:2577:33: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::Point_<std::allocator<void> >, std::allocator<geometry_msgs::Point_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2577 |             if (diff_constraint < constraints->markers[5].points.size() && constraints->markers[5].points.size() >= 4) {
+      |                 ~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void half_traffic_path_callback(const Path&)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:2715:23: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::PoseStamped_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2715 |     for (int i = 0; i < path.poses.size(); i++) {
+      |                     ~~^~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void callback_move_base_status(const ConstPtr&)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:2819:27: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<actionlib_msgs::GoalStatus_<std::allocator<void> > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 2819 |         for (int i = 0; i < status->status_list.size(); i++) {
+      |                         ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void callback_move_base_result(const ConstPtr&)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:2953:51: warning: comparison of integer expressions of different signedness: ‘int’ and ‘Json::Value::ArrayIndex’ {aka ‘unsigned int’} [-Wsign-compare]
+ 2953 |                 if (order_interesting_point_index >= json_interesting_point_list["point"].size() - 1) {
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:3422:51: warning: comparison of integer expressions of different signedness: ‘int’ and ‘Json::Value::ArrayIndex’ {aka ‘unsigned int’} [-Wsign-compare]
+ 3422 |                 if (order_interesting_point_index >= json_interesting_point_list["point"].size()) {
+      |                     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void update_and_push_map_data_to_mqtt_send_que()’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:3792:27: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<signed char, std::allocator<signed char> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 3792 |         for (int i = 0; i < map_msg.data.size(); i += 8) {
+      |                         ~~^~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:3808:71: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<signed char, std::allocator<signed char> >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 3808 |         for (int i = map_send_index; i < map_send_index + 100000 && i < map_msg.data.size(); i++) {
+      |                                                                     ~~^~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void laser_scan_callback(const ConstPtr&)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:3857:23: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<float>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 3857 |     for (int i = 0; i < scan->ranges.size(); i++) {
+      |                     ~~^~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void update_scan_data()’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:3913:29: warning: catching polymorphic type ‘class std::exception’ by value [-Wcatch-value=]
+ 3913 |     } catch (std::exception e) {
+      |                             ^
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:3934:27: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<float>::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 3934 |         for (int i = 0; i < scan_msg.ranges.size(); i += 2) {
+      |                         ~~^~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void global_path_callback(const ConstPtr&)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:4144:23: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::PoseStamped_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 4144 |     for (int i = 0; i < path->poses.size();) {
+      |                     ~~^~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void local_path_callback(const ConstPtr&)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:4175:23: warning: comparison of integer expressions of different signedness: ‘int’ and ‘std::vector<geometry_msgs::PoseStamped_<std::allocator<void> >, std::allocator<geometry_msgs::PoseStamped_<std::allocator<void> > > >::size_type’ {aka ‘long unsigned int’} [-Wsign-compare]
+ 4175 |     for (int i = 0; i < path->poses.size(); i += 1) {
+      |                     ~~^~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:4178:41: warning: catching polymorphic type ‘tf::TransformException’ {aka ‘class tf2::TransformException’} by value [-Wcatch-value=]
+ 4178 |         } catch (tf::TransformException ex) {
+      |                                         ^~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void update_robot_pose()’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:4469:29: warning: catching polymorphic type ‘class std::exception’ by value [-Wcatch-value=]
+ 4469 |     } catch (std::exception e) {
+      |                             ^
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void load_virtual_wall_setting()’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:4584:27: warning: comparison of integer expressions of different signedness: ‘int’ and ‘Json::Value::ArrayIndex’ {aka ‘unsigned int’} [-Wsign-compare]
+ 4584 |         for (int i = 0; i < root["point"].size(); i++) {
+      |                         ~~^~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void start_order_interesting_point_navigation(double, int)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:5235:39: warning: comparison of integer expressions of different signedness: ‘int’ and ‘Json::Value::ArrayIndex’ {aka ‘unsigned int’} [-Wsign-compare]
+ 5235 |     if (start_interesting_point_index > json_interesting_point_list["point"].size()) {
+      |         ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void start_more_task_Location(int, int)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:5491:9: warning: unused variable ‘index’ [-Wunused-variable]
+ 5491 |     int index = id;
+      |         ^~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void start_more_task_track(int, int)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:5656:27: warning: comparison of integer expressions of different signedness: ‘int’ and ‘Json::Value::ArrayIndex’ {aka ‘unsigned int’} [-Wsign-compare]
+ 5656 |         for (int i = 0; i < json_trajectory_point_list["track_dis"][index].size(); i++) {
+      |                         ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void set_speed(double)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:5828:17: warning: unused variable ‘status’ [-Wunused-variable]
+ 5828 |     int         status = system(p);
+      |                 ^~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void handle_control_location_point_cmd(Json::Value)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:6057:13: warning: unused variable ‘ret’ [-Wunused-variable]
+ 6057 |         int ret = pthread_create(&thread_record_location_point, NULL, run_set_location,
+      |             ^~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void start_track(int, int, bool)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:6344:27: warning: comparison of integer expressions of different signedness: ‘int’ and ‘Json::Value::ArrayIndex’ {aka ‘unsigned int’} [-Wsign-compare]
+ 6344 |         for (int i = 0; i < json_trajectory_point_list["track_dis"][index].size(); i++) {
+      |                         ~~^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void stop_track()’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:6410:29: warning: catching polymorphic type ‘class std::exception’ by value [-Wcatch-value=]
+ 6410 |     } catch (std::exception e) {
+      |                             ^
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void handle_update_system_cmd(Json::Value)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:6637:13: warning: unused variable ‘ret’ [-Wunused-variable]
+ 6637 |         int ret = pthread_create(&thread_update_system, NULL, run_update_system, NULL);
+      |             ^~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘void handle_create_virtual_wall_cmd(Json::Value)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:6802:23: warning: comparison of integer expressions of different signedness: ‘int’ and ‘Json::Value::ArrayIndex’ {aka ‘unsigned int’} [-Wsign-compare]
+ 6802 |     for (int i = 0; i < value["point"].size(); i++) {
+      |                     ~~^~~~~~~~~~~~~~~~~~~~~~~
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp: In function ‘int ros_init(int, char**)’:
+/home/user/catkin_ws/src/ros_robot_control_mqtt/src/ros_robot_control.cpp:7707:1: warning: no return statement in function returning non-void [-Wreturn-type]
+ 7707 | }
+      | ^
+make[2]: *** [ros_robot_control_mqtt/CMakeFiles/ros_robot_control_mqtt.dir/build.make:63：ros_robot_control_mqtt/CMakeFiles/ros_robot_control_mqtt.dir/src/ros_robot_control.cpp.o] 错误 1
+make[1]: *** [CMakeFiles/Makefile2:24398：ros_robot_control_mqtt/CMakeFiles/ros_robot_control_mqtt.dir/all] 错误 2
+make: *** [Makefile:141：all] 错误 2
+Invoking "make -j6 -l6" failed
+user@ubuntu:~/catkin_ws$ 
+
+

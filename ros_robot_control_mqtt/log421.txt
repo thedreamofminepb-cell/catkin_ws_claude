@@ -1,0 +1,44 @@
+ext_traj_point=(1.29, -8.61) 子轨迹起点=(1.190, -6.030)
+2026-04-21 10:30:57.247 INFO  [40976] [stop_process_vehicle_details@8611] 车辆详情检测节点已停止
+2026-04-21 10:30:57.249 WARN  [40972] [trajectory_stop_callback@2847] [绕障开始-轨迹最近点] track_id=9 nearest_index=1 nearest_pos=(1.1,-1) 距最近点距离=0.153103m
+2026-04-21 10:30:57.249 WARN  [40972] [trajectory_stop_callback@2864] [绕障开始] robot_pos=(1.05611, -0.853321) yaw=-1.52782 距轨迹起点距离=7.7602m [阈值1.5m判断] next_traj_point=(1.29, -8.61) 子轨迹起点=(1.190, -6.030)
+2026-04-21 10:30:57.249 WARN  [40976] [track_stop_timer_callback@2488] [绕障-第二程] trajectory_point1.json 已保存，直接启动第二程循迹
+2026-04-21 10:30:57.252 WARN  [40976] [start_track_from_file@6711] [start_track_from_file] 启动轨迹跟踪: 文件=/home/user/catkin_ws/src/ros_robot_control_mqtt/config/trajectory_point1.json, 点数=7, 起点=(1.19,-6.03), 终点=(1.29,-8.61), 方向=逆向
+2026-04-21 10:30:57.443 INFO  [40976] [set_trajectory_goal@1286] clear costmap
+2026-04-21 10:30:58.443 INFO  [40976] [set_trajectory_goal@1305] plan the zero goal
+2026-04-21 10:30:58.443 WARN  [40976] [track_stop_timer_callback@2509] [绕障-第二程] 第二程循迹已启动，从 trajectory_point1.json 读取轨迹
+2026-04-21 10:30:58.444 WARN  [40976] [track_stop_timer_callback@2598] track stop time out!
+2026-04-21 10:30:58.809 WARN  [40976] [trajectory_stop_callback@2847] [绕障开始-轨迹最近点] track_id=0 nearest_index=334 nearest_pos=(-10.17,-0.56) 距最近点距离=11.2288m
+2026-04-21 10:30:58.809 WARN  [40976] [trajectory_stop_callback@2864] [绕障开始] robot_pos=(1.05502, -0.851998) yaw=-1.52803 距轨迹起点距离=7.76156m [阈值1.5m判断] next_traj_point=(1.29, -8.61) 子轨迹起点=(1.190, -6.030)
+2026-04-21 10:30:59.140 WARN  [40974] [trajectory_stop_callback@2847] [绕障开始-轨迹最近点] track_id=0 nearest_index=334 nearest_pos=(-10.17,-0.56) 距最近点距离=11.2278m
+2026-04-21 10:30:59.141 WARN  [40974] [trajectory_stop_callback@2864] [绕障开始] robot_pos=(1.05404, -0.851681) yaw=-1.52758 距轨迹起点距离=7.76156m [阈值1.5m判断] next_traj_point=(1.29, -8.61) 子轨迹起点=(1.190, -6.030)
+2026-04-21 10:30:59.468 WARN  [40972] [trajectory_stop_callback@2847] [绕障开始-轨迹最近点] track_id=0 nearest_index=334 nearest_pos=(-10.17,-0.56) 距最近点距离=11.2284m
+2026-04-21 10:30:59.468 WARN  [40972] [trajectory_stop_callback@2864] [绕障开始] robot_pos=(1.05464, -0.851624) yaw=-1.52775 距轨迹起点距离=7.76194m [阈值1.5m判断] next_traj_point=(1.29, -8.61) 子轨迹起点=(1.190, -6.030)
+2026-04-21 10:30:59.802 WARN  [40971] [trajectory_stop_callback@2847] [绕障开始-轨迹最近点] track_id=0 nearest_index=334 nearest_pos=(-10.17,-0.56) 距最近点距离=11.2286m
+2026-04-21 10:30:59.802 WARN  [40971] [trajectory_stop_callback@2864] [绕障开始] robot_pos=(1.05486, -0.851543) yaw=-1.52777 距轨迹起点距离=7.76202m [阈值1.5m判断] next_traj_point=(1.29, -8.61) 子轨迹起点=(1.190, -6.030)
+2026-04-21 10:31:00.155 WARN  [40974] [trajectory_stop_callback@2847] [绕障开始-轨迹最近点] track_id=0 nearest_index=334 nearest_pos=(-10.17,-0.56) 距最近点距离=11.2269m
+2026-04-21 10:31:00.155 WARN  [40974] [trajectory_stop_callback@2864] [绕障开始] robot_pos=(1.05317, -0.851235) yaw=-1.52754 距轨迹起点距离=7.76238m [阈值1.5m判断] next_traj_point=(1.29, -8.61) 子轨迹起点=(1.190, -6.030)
+2026-04-21 10:31:00.469 WARN  [40976] [trajectory_stop_callback@2847] [绕障开始-轨迹最近点] track_id=0 nearest_index=334 nearest_pos=(-10.17,-0.56) 距最近点距离=11.2283m
+2026-04-21 10:31:00.470 WARN  [40976] [trajectory_stop_callback@2864] [绕障开始] robot_pos=(1.05456, -0.851318) yaw=-1.52788 距轨迹起点距离=7.76225m [阈值1.5m判断] next_traj_point=(1.29, -8.61) 子轨迹起点=(1.190, -6.030)
+2026-04-21 10:31:00.516 INFO  [40973] [set_next_navigation_point@1238] 清理代价函数
+2026-04-21 10:31:00.807 WARN  [40970] [trajectory_stop_callback@2847] [绕障开始-轨迹最近点] track_id=0 nearest_index=334 nearest_pos=(-10.17,-0.56) 距最近点距离=11.2275m
+2026-04-21 10:31:00.807 WARN  [40970] [trajectory_stop_callback@2864] [绕障开始] robot_pos=(1.05367, -0.851284) yaw=-1.52764 距轨迹起点距离=7.76231m [阈值1.5m判断] next_traj_point=(1.29, -8.61) 子轨迹起点=(1.190, -6.030)
+2026-04-21 10:31:00.961 INFO  [40970] [nav_to_traj_watchdog_cb@1454] [Watchdog] robot_pos=(1.05367, -0.851284)  target_pos=(1.29, -8.61)  dist_to_goal=7.76231m [阈值0.3-1.5m]  stagnant_pos_time=0.500105s [阈值5s]  stagnant_angle_time=0.500105s [阈值5s]  moved_since_last=0.00088771m [阈值0.05m]  dyaw_since_last=0.000242985rad [阈值0.1rad]  need_nav_to_trajectory_start=false need_nav_to_main_trajectory_start=true
+2026-04-21 10:31:01.136 WARN  [40971] [trajectory_stop_callback@2847] [绕障开始-轨迹最近点] track_id=0 nearest_index=334 nearest_pos=(-10.17,-0.56) 距最近点距离=11.227m
+2026-04-21 10:31:01.136 WARN  [40971] [trajectory_stop_callback@2864] [绕障开始] robot_pos=(1.05317, -0.851352) yaw=-1.52766 距轨迹起点距离=7.76231m [阈值1.5m判断] next_traj_point=(1.29, -8.61) 子轨迹起点=(1.190, -6.030)
+2026-04-21 10:31:01.461 INFO  [40974] [nav_to_traj_watchdog_cb@1454] [Watchdog] robot_pos=(1.05242, -0.850564)  target_pos=(1.29, -8.61)  dist_to_goal=7.76307m [阈值0.3-1.5m]  stagnant_pos_time=1.0001s [阈值5s]  stagnant_angle_time=1.0001s [阈值5s]  moved_since_last=0.00226872m [阈值0.05m]  dyaw_since_last=0.000142024rad [阈值0.1rad]  need_nav_to_trajectory_start=false need_nav_to_main_trajectory_start=true
+2026-04-21 10:31:01.469 WARN  [40969] [trajectory_stop_callback@2847] [绕障开始-轨迹最近点] track_id=0 nearest_index=334 nearest_pos=(-10.17,-0.56) 距最近点距离=11.2262m
+2026-04-21 10:31:01.469 WARN  [40969] [trajectory_stop_callback@2864] [绕障开始] robot_pos=(1.05242, -0.850564) yaw=-1.52774 距轨迹起点距离=7.76307m [阈值1.5m判断] next_traj_point=(1.29, -8.61) 子轨迹起点=(1.190, -6.030)
+2026-04-21 10:31:01.517 WARN  [40973] [navigation_timer_callback@1945] go  timer !
+2026-04-21 10:31:01.961 INFO  [40969] [nav_to_traj_watchdog_cb@1454] [Watchdog] robot_pos=(1.05196, -0.850424)  target_pos=(-10.17, -0.56)  dist_to_goal=11.2257m [阈值0.3-1.5m]  stagnant_pos_time=1.5001s [阈值5s]  stagnant_angle_time=1.5001s [阈值5s]  moved_since_last=0.00275186m [阈值0.05m]  dyaw_since_last=0.00020062rad [阈值0.1rad]  need_nav_to_trajectory_start=false need_nav_to_main_trajectory_start=true
+2026-04-21 10:31:02.127 INFO  [40971] [trajectory_stop_callback@2796] [绕障恢复] robot_pos=(1.05221, -0.851063) yaw=-1.52759 next_traj_point=(-10.17, -0.56) pending_sub_traj_size=7
+2026-04-21 10:31:02.461 INFO  [40972] [nav_to_traj_watchdog_cb@1454] [Watchdog] robot_pos=(1.0504, -0.851311)  target_pos=(-10.17, -0.56)  dist_to_goal=11.2242m [阈值0.3-1.5m]  stagnant_pos_time=2.00011s [阈值5s]  stagnant_angle_time=2.00011s [阈值5s]  moved_since_last=0.00416076m [阈值0.05m]  dyaw_since_last=0.0106695rad [阈值0.1rad]  need_nav_to_trajectory_start=false need_nav_to_main_trajectory_start=true
+2026-04-21 10:31:02.961 INFO  [40973] [nav_to_traj_watchdog_cb@1454] [Watchdog] robot_pos=(1.03485, -0.820957)  target_pos=(-10.17, -0.56)  dist_to_goal=11.2079m [阈值0.3-1.5m]  stagnant_pos_time=2.5001s [阈值5s]  stagnant_angle_time=0s [阈值5s]  moved_since_last=0.036197m [阈值0.05m]  dyaw_since_last=0.179911rad [阈值0.1rad]  need_nav_to_trajectory_start=false need_nav_to_main_trajectory_start=true
+2026-04-21 10:31:03.461 INFO  [40975] [nav_to_traj_watchdog_cb@1454] [Watchdog] robot_pos=(1.01735, -0.847612)  target_pos=(-10.17, -0.56)  dist_to_goal=11.191m [阈值0.3-1.5m]  stagnant_pos_time=3.00011s [阈值5s]  stagnant_angle_time=0s [阈值5s]  moved_since_last=0.0373954m [阈值0.05m]  dyaw_since_last=0.222742rad [阈值0.1rad]  need_nav_to_trajectory_start=false need_nav_to_main_trajectory_start=true
+2026-04-21 10:31:03.632 INFO  [40950] [sub_msg_from_mqtt@7772] trajectory_point_control:stop
+2026-04-21 10:31:03.632 INFO  [40950] [stop_track@6725] 取消导航时,停止车牌识别与车位绑定功能
+2026-04-21 10:31:03.961 INFO  [40975] [nav_to_traj_watchdog_cb@1454] [Watchdog] robot_pos=(1.01735, -0.847612)  target_pos=(-10.17, -0.56)  dist_to_goal=11.191m [阈值0.3-1.5m]  stagnant_pos_time=3.5001s [阈值5s]  stagnant_angle_time=0.499998s [阈值5s]  moved_since_last=0.0373954m [阈值0.05m]  dyaw_since_last=0rad [阈值0.1rad]  need_nav_to_trajectory_start=false need_nav_to_main_trajectory_start=true
+2026-04-21 10:31:04.235 INFO  [40950] [stop_process_plate_spot@8552] 车牌检测和车位绑定融合节点在停止前已关闭
+2026-04-21 10:31:04.235 INFO  [40950] [stop_track@6729] 取消导航时,停止车辆详情检测功能
+2026-04-21 10:31:04.461 INFO  [40969] [nav_to_traj_watchdog_cb@1454] [Watchdog] robot_pos=(1.01735, -0.847612)  target_pos=(-10.17, -0.56)  dist_to_goal=11.191m [阈值0.3-1.5m]  stagnant_pos_time=4.00012s [阈值5s]  stagnant_angle_time=1.00002s [阈值5s]  moved_since_last=0.0373954m [阈值0.05m]  dyaw_since_last=0rad [阈值0.1rad]  need_nav_to_trajectory_start=false need_nav_to_main_trajectory_start=true
+2026-04-21 10:31:04.827 INFO  [40950] [stop_process_vehicle_details@8613] 车

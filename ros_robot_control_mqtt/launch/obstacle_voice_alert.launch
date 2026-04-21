@@ -1,0 +1,9 @@
+<launch>
+  <!-- 避障语音提醒：检测到障碍物时播放语音 -->
+  <arg name="cooldown_sec" default="5.0" />
+  <arg name="use_action_feedback" default="true" />
+  <node pkg="ros_robot_control_mqtt" type="obstacle_voice_alert.py" name="obstacle_voice_alert" output="screen">
+    <param name="cooldown_sec" value="$(arg cooldown_sec)" />
+    <param name="use_action_feedback" value="$(arg use_action_feedback)" />
+  </node>
+</launch>

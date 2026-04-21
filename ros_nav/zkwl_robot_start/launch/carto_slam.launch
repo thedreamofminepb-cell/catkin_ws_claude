@@ -1,0 +1,105 @@
+<launch>
+  
+  <!--tf-->
+  <include file="$(find ros_robot_control_mqtt)/launch/custom.launch">
+  </include>
+
+  <!--imu-->
+  <!--ros_agv3_msg
+  <include file="$(find ros_agv3_msg)/launch/ros_agv3_start.launch">
+  </include>-->
+
+
+  <!--four_wheel-->
+  <include file="$(find four_wheel)/launch/four_wheel.launch">
+  </include>
+
+  
+  <!--livox-->
+  <include file="$(find livox_ros_driver2)/launch_ROS1/rviz_MID360.launch">
+  </include>
+
+
+  <!--pointcloud_to_laserscan-->
+  <include file="$(find pointcloud_to_laserscan)/launch/point_to_scan.launch">
+  </include>
+
+  <!--laserscan_multi_merger
+   <include file="$(find ira_laser_tools)/launch/laserscan_multi_merger.launch">
+  </include>-->
+
+  <!--Start the robot's base control code and publish the odometer data-->
+  <node pkg="zkwl_robot_start" type="zkwl_robot_node" required="true" name="publish_odom" output="screen">
+    <param name="robot_frame_id"     type="string" value="base_footprint"/>
+    <param name="filter_Vx_match"    type="double" value="1.0"/>    //2026-0227 0.91
+    <param name="filter_Vth_match"   type="double" value="1.0"/>    //26-3-5 1.0
+    <remap from="/robot_imu" to="/sensor_imu"/> 
+  </node>
+
+  
+  <!--ls  lidar
+   <node pkg="lslidar_n301_driver" type="lslidar_n301_driver_node" name="lslidar_n301_driver_node" output="screen">
+    <param name="frame_id" value="laser"/>
+    <param name="device_ip" value="192.168.1.222"/>
+    <param name="device_port" value="2368"/>
+  </node>
+
+  <node pkg="lslidar_n301_decoder" type="lslidar_n301_decoder_node" name="lslidar_n301_decoder_node" output="screen">
+    <param name="child_frame_id" value="laser"/>
+    <param name="point_num" value="2000"/>
+    <param name="angle_disable_min" value="80"/>
+    <param name="angle_disable_max" value="280"/>
+    <param name="min_range" value="0.0"/>
+    <param name="max_range" value="100.0"/>
+    <param name="frequency" value="10.0"/>
+    <param name="publish_point_cloud" value="false"/>
+  </node>
+  -->
+
+  <!--kl  lidar 20 
+  <param name="robot_description" command="$(find xacro)/xacro.py '$(find wr_ls_udp)/urdf/wr_ls1207de.urdf.xacro'" />
+  <node name="wr_ls1207de" pkg="wr_ls_udp" type="wr_ls1207de"  output="screen">
+      <param name="frame_id" type="str" value="laser" />
+      <param name="range_min" type="double" value="0.01" />
+      <param name="range_max" type="double" value="20.0" />
+      <param name="hostname" type="string" value="192.168.0.10" />
+      <param name="port" type="string" value="2112" />
+      <param name="timelimit" type="int" value="5" />
+      <param name="checkframe" type="bool" value="true" />
+      
+  </node>-->
+  
+  <!--kl  lidar 30 
+   <param name="robot_description" command="$(find xacro)/xacro.py '$(find wr_ls_udp)/urdf/wr_ls1207de.urdf.xacro'" />
+   <node name="wr_ls1207de" pkg="wr_ls_udp" type="wr_ls1207de" respawn="true" output="screen">
+      <param name="frame_id" type="str" value="laser" />
+      <param name="range_min" type="double" value="0.01" />
+      <param name="range_max" type="double" value="20.0" />
+      <param name="hostname" type="string" value="192.168.0.10" />
+      <param name="port" type="string" value="2112" />
+      <param name="timelimit" type="int" value="5" />
+      <param name="checkframe" type="bool" value="true" />
+  </node>-->
+
+  <!--klm  lidar 
+  <node name="wr_klm" pkg="wr_klm_udp" type="wr_klm" respawn="true" output="screen">
+      <param name="frame_id" type="str" value="laser" />
+      <param name="range_min" type="double" value="0.01" />
+      <param name="range_max" type="double" value="30.0" />
+      <param name="hostname" type="string" value="192.168.0.10" />
+      <param name="port" type="string" value="2112" />
+      <param name="timelimit" type="int" value="5" />
+      <param name="checkframe" type="bool" value="true" />
+  </node>
+  -->
+  
+  <include file="$(find cartographer_ros)/launch/my_getmap_3d.launch">
+  </include>
+
+  <!--ros_bms_msg-->
+  <include file="$(find ros_bms_msg)/launch/ros_bms_msg.launch">
+  </include>
+
+  <rosparam file="$(find ros_robot_control_mqtt)/config/custom_config.yaml" command="load" />
+
+</launch>

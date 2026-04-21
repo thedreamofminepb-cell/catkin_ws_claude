@@ -1,0 +1,11 @@
+<launch>
+  <arg name="mqtt_server_ip" default="127.0.0.1" />
+  <arg name="mqtt_server_port" default="1883" />
+
+  <node pkg="ros_robot_control" type="ros_robot_control" name="ros_robot_control_node" output="screen">
+    <param name="mqtt_server_ip" value="$(arg mqtt_server_ip)" />
+    <param name="mqtt_server_port" value="$(arg mqtt_server_port)" />
+  </node>
+</launch>
+
+

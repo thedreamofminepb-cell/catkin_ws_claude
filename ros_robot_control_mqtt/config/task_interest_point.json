@@ -1,0 +1,13 @@
+{
+   "cmd" : null,
+   "cmd_type" : "class_interest_point_add",
+   "point" : [
+      {
+         "x" : -2.8199999999999998,
+         "y" : -0.17000000000000001,
+         "z" : 6.25,
+         "task_type" : 0,
+         "task_info" : {}
+      }
+   ]
+}

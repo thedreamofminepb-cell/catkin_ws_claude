@@ -1,0 +1,124 @@
+<?xml version="1.0"?>
+<package format="2">
+  <name>ros_robot_control_mqtt</name>
+  <version>0.0.0</version>
+  <description>The ros_robot_control_mqtt package</description>
+
+  <!-- One maintainer tag required, multiple allowed, one person per tag -->
+  <!-- Example:  -->
+  <!-- <maintainer email="jane.doe@example.com">Jane Doe</maintainer> -->
+  <maintainer email="zxp@todo.todo">zxp</maintainer>
+
+
+  <!-- One license tag required, multiple allowed, one license per tag -->
+  <!-- Commonly used license strings: -->
+  <!--   BSD, MIT, Boost Software License, GPLv2, GPLv3, LGPLv2.1, LGPLv3 -->
+  <license>TODO</license>
+
+
+  <!-- Url tags are optional, but multiple are allowed, one per tag -->
+  <!-- Optional attribute type can be: website, bugtracker, or repository -->
+  <!-- Example: -->
+  <!-- <url type="website">http://wiki.ros.org/ros_zxp_msg</url> -->
+
+
+  <!-- Author tags are optional, multiple are allowed, one per tag -->
+  <!-- Authors do not have to be maintainers, but could be -->
+  <!-- Example: -->
+  <!-- <author email="jane.doe@example.com">Jane Doe</author> -->
+
+
+  <!-- The *depend tags are used to specify dependencies -->
+  <!-- Dependencies can be catkin packages or system dependencies -->
+  <!-- Examples: -->
+  <!-- Use depend as a shortcut for packages that are both build and exec dependencies -->
+  <!--   <depend>roscpp</depend> -->
+  <!--   Note that this is equivalent to the following: -->
+  <!--   <build_depend>roscpp</build_depend> -->
+  <!--   <exec_depend>roscpp</exec_depend> -->
+  <!-- Use build_depend for packages you need at compile time: -->
+     <build_depend>message_generation</build_depend> 
+  <!-- Use build_export_depend for packages you need in order to build against this package: -->
+     <build_export_depend>message_generation</build_export_depend>
+  <!-- Use buildtool_depend for build tool packages: -->
+  <!--   <buildtool_depend>catkin</buildtool_depend> -->
+  <!-- Use exec_depend for packages you need at runtime: -->
+     <exec_depend>message_runtime</exec_depend> 
+  <!-- Use test_depend for packages you need only for testing: -->
+  <!--   <test_depend>gtest</test_depend> -->
+  <!-- Use doc_depend for packages you need only for building documentation: -->
+  <!--   <doc_depend>doxygen</doc_depend> -->
+  <buildtool_depend>catkin</buildtool_depend>
+
+  <!-- ROS 包依赖 -->
+  <build_depend>roscpp</build_depend>
+  <build_depend>rospy</build_depend>
+  <build_depend>std_msgs</build_depend>
+  <build_depend>serial</build_depend>
+  <build_depend>geometry_msgs</build_depend>
+  <build_depend>actionlib</build_depend>
+  <build_depend>actionlib_msgs</build_depend>
+  <build_depend>tf</build_depend>
+  <build_depend>roslib</build_depend>
+  <build_depend>ros_agv3_msg</build_depend>
+  <build_depend>ros_four1_msg</build_depend>
+  <build_depend>move_base_virtual_wall_server</build_depend>
+  <build_depend>ros_bms_msg</build_depend>
+
+  <!-- 你新增安装的 ROS 包 -->
+  <build_depend>tf2_sensor_msgs</build_depend>
+  <build_depend>move_base_msgs</build_depend>
+  <build_depend>costmap_converter</build_depend>
+  <build_depend>mbf_costmap_core</build_depend>
+  <build_depend>mbf_msgs</build_depend>
+  <build_depend>g2o</build_depend>
+
+  <!-- 导出依赖 -->
+  <build_export_depend>roscpp</build_export_depend>
+  <build_export_depend>rospy</build_export_depend>
+  <build_export_depend>std_msgs</build_export_depend>
+
+  <!-- 运行时依赖（原有 + 新增） -->
+  <exec_depend>roscpp</exec_depend>
+  <exec_depend>rospy</exec_depend>
+  <exec_depend>std_msgs</exec_depend>
+  <exec_depend>serial</exec_depend>
+  <exec_depend>geometry_msgs</exec_depend>
+  <exec_depend>actionlib</exec_depend>
+  <exec_depend>actionlib_msgs</exec_depend>
+  <exec_depend>tf</exec_depend>
+  <exec_depend>roslib</exec_depend>
+  <exec_depend>ros_agv3_msg</exec_depend>
+  <exec_depend>ros_four1_msg</exec_depend>
+  <exec_depend>move_base_virtual_wall_server</exec_depend>
+  <exec_depend>ros_bms_msg</exec_depend>
+  <exec_depend>scan_icp_matcher</exec_depend>
+
+  <!-- 新增 ROS 包的运行时依赖 -->
+  <exec_depend>tf2_sensor_msgs</exec_depend>
+  <exec_depend>move_base_msgs</exec_depend>
+  <exec_depend>costmap_converter</exec_depend>
+  <exec_depend>mbf_costmap_core</exec_depend>
+  <exec_depend>mbf_msgs</exec_depend>
+  <exec_depend>g2o</exec_depend>
+
+  <!-- 系统库依赖（通过 rosdep 解析为 libsdl1.2-dev 等） -->
+  <build_depend>libsdl1.2-dev</build_depend>
+  <exec_depend>libsdl1.2-dev</exec_depend>
+
+  <build_depend>libsdl-image1.2-dev</build_depend>
+  <exec_depend>libsdl-image1.2-dev</exec_depend>
+
+  <build_depend>libmodbus-dev</build_depend>
+  <exec_depend>libmodbus-dev</exec_depend>
+
+  <build_depend>libsuitesparse-dev</build_depend>
+  <exec_depend>libsuitesparse-dev</exec_depend>
+
+
+  <!-- The export tag contains other, unspecified, tags -->
+  <export>
+    <!-- Other tools can request additional information be placed here -->
+
+  </export>
+</package>

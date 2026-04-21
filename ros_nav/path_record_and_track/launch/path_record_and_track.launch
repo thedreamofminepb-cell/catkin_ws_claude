@@ -1,0 +1,8 @@
+<launch>
+
+   <node name="path_record_and_track" pkg="path_record_and_track" type="path_record_and_track" >
+       <param name="save_target_filename"  type="string" value="/home/robotcar/catkin_ws/src/ros_nav/path_record_and_track/json/target_save.json" />
+       <param name="threshold"  type="double" value="0.5" />
+   </node>
+   
+</launch>

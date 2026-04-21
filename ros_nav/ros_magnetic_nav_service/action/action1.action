@@ -1,0 +1,14 @@
+#请求的数据，一般由客户端发送给服务端
+uint32 aim_id
+int8 aim_dir
+int8 aim_action
+---
+#请求结果，一般由服务端发送给客户端
+uint32 result
+uint32 now_rfid
+---
+#反馈的消息内容，一般由服务端不间断发送到客户端
+uint32 step
+uint32 aim_id
+uint32 now_rfid
+
